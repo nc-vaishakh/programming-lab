@@ -9,6 +9,9 @@
 
 
 #define ARR(A,x,y,maxX) (A[(x)+(y)*(maxX)])
+
+constexpr unsigned int SIZE = 10;
+
         /// sobel filter (cf. http://en.wikipedia.org/wiki/Sobel_operator):
         // detect edges by computing the convolution
         // with matrix {{-1,0,1},{-2,0,2},{-1,0,1}} in x- and y- direction;
@@ -27,7 +30,7 @@
         // Note: img has to be passed via Kernel::setArg(), because its size
         // depends on the size of the work-group (otherwise it could have been
         // defined inside the kernel)
-template <unsigned int SIZE> __global__ void sobelKernel(const unsigned char*inImg,unsigned char*outImg,
+__global__ void sobelKernel(const unsigned char*inImg,unsigned char*outImg,
 		const unsigned int w,const unsigned int h, const float c){
 	__shared__ float cache[SIZE*SIZE];
     // coordinates of input pixel in cache array img
@@ -84,7 +87,7 @@ __host__ void SobelFilter::operator()(const unsigned char *input,unsigned char *
 	this->prepareBuffers(w,h);
 	SAFE_CALL(cudaMemcpy(this->dInput,reinterpret_cast<const void*>(input),
 				w*h*this->depthIn,cudaMemcpyHostToDevice));
-	sobelKernel<BSIZE><<<this->grid,this->threads>>>(dInput,dOutput,w,h,c);
+	sobelKernel<<<this->grid,this->threads>>>(dInput,dOutput,w,h,c);
 	SAFE_CALL(cudaMemcpy(reinterpret_cast<void*>(output),this->dOutput,
 				w*h*this->depthOut,cudaMemcpyDeviceToHost));
 	SAFE_CALL(cudaDeviceSynchronize());

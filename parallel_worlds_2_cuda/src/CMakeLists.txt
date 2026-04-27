@@ -70,51 +70,19 @@ get_filename_component(CUDART_DIR ${CUDART_LIBRARY} DIRECTORY)
 target_link_options(parallel_worlds PRIVATE "-Wl,-rpath,${CUDART_DIR}")
 
 
-# Set compilers to GCC 10 for OpenCV compatibility
-#set(CMAKE_C_COMPILER gcc-10)
-#set(CMAKE_CXX_COMPILER g++-10)
-#set(CMAKE_CUDA_HOST_COMPILER g++-10)
-
-##find_package(CUDA REQUIRED)
 find_package(OpenCV REQUIRED)
 
 include_directories(${OpenCV_INCLUDE_DIRS})
 include_directories(src)
 
-# Set CUDA architectures (adjust based on your GPU)
+# Set CUDA architectures
 set(CMAKE_CUDA_ARCHITECTURES 75)
 
-## Critical parts:
-#set_target_properties(parallel_worlds PROPERTIES
-#    CUDA_SEPARABLE_COMPILATION ON
-#    CUDA_RESOLVE_DEVICE_SYMBOLS ON
-#)
-#:PFF20260321
-
-
-#PFF20260321:
 set_target_properties(parallel_worlds PROPERTIES
 	CUDA_SEPARABLE_COMPILATION ON
 	CUDA_RESOLVE_DEVICE_SYMBOLS ON
     LINKER_LANGUAGE CXX
 )
-#:PFF20260321
-
-#set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS}")
-
-# set_target_properties(parallel_worlds PROPERTIES LINKER_LANGUAGE CUDA)
-# Set the host compiler only for linking
-#set_target_properties(parallel_worlds PROPERTIES
-#    LINKER_LANGUAGE CXX
-#    CUDA_SEPARABLE_COMPILATION ON
-#)
-#set_property(TARGET parallel_worlds PROPERTY LINK_OPTIONS "-ccbin=${CMAKE_CXX_COMPILER}")
-
-
-#target_link_libraries(parallel_worlds
-#    ${CUDA_LIBRARIES}
-#    ${OpenCV_LIBS}
-#)
 
 target_link_libraries(parallel_worlds
     ${OpenCV_LIBS}
