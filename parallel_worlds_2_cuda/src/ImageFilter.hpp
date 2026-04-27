@@ -3,8 +3,8 @@
 
 #include "CUDAInterface.hpp"
 
-// kernel 2 needs constant block size in x- and y-dimension
-constexpr unsigned int BSIZE = 16;
+// block size
+constexpr unsigned int BSIZE = 8;
 
 /// A kernel that has one image as
 // input and one as output; the kernel for this image filter

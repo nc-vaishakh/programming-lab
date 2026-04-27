@@ -10,7 +10,7 @@
 
 #define ARR(A,x,y,maxX) (A[(x)+(y)*(maxX)])
 
-constexpr unsigned int SIZE = 10;
+constexpr unsigned int SIZE = BSIZE + 2;
 
         /// sobel filter (cf. http://en.wikipedia.org/wiki/Sobel_operator):
         // detect edges by computing the convolution
