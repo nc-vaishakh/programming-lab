@@ -45,15 +45,22 @@ __global__ void sobelKernel(const unsigned char*inImg,unsigned char*outImg,
     x = blockIdx.x * numOutX + threadIdx.x;
     y = blockIdx.y * numOutY + threadIdx.y;
     xCache = threadIdx.x; yCache = threadIdx.y;
+    // Every thread must reach __syncthreads(), including threads in partial
+    // boundary blocks. Out-of-range cache entries are padded with zero.
+    ARR(cache,xCache,yCache,blockDim.x) =
+    		(x < w && y < h) ? ARR(inImg,x,y,w) : 0.0f;
+
     if(x<w && y<h){
-        // read pixels from original image into cache
-         ARR(cache,xCache,yCache,blockDim.x) = ARR(inImg,x,y,w);
          // border pixels are all black
          if(0==x||0==y||w-1==x||h-1==y){
              ARR(outImg,x,y,w) = 0;
          }
-         // wait for all work-items to finish copying
-          __syncthreads();
+    }
+
+    // wait for all work-items to finish copying
+    __syncthreads();
+
+    if(x<w && y<h){
           if(x<w-1 && y<h-1){
              // compute result value and write it back to device memory
              // (but only for interior pixels, i.e. 1<=id<=max-1)
@@ -88,9 +95,9 @@ __host__ void SobelFilter::operator()(const unsigned char *input,unsigned char *
 	SAFE_CALL(cudaMemcpy(this->dInput,reinterpret_cast<const void*>(input),
 				w*h*this->depthIn,cudaMemcpyHostToDevice));
 	sobelKernel<<<this->grid,this->threads>>>(dInput,dOutput,w,h,c);
+	SAFE_CALL(cudaGetLastError());
 	SAFE_CALL(cudaMemcpy(reinterpret_cast<void*>(output),this->dOutput,
 				w*h*this->depthOut,cudaMemcpyDeviceToHost));
-	SAFE_CALL(cudaDeviceSynchronize());
 }
 
 

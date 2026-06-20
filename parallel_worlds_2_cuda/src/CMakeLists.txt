@@ -40,6 +40,7 @@ add_executable(parallel_worlds
     main.cu
     GreyFilter.cu
     SobelFilter.cu
+    EffectFilter.cu
 )
 
 # search CUDA headers and cudart (runtime)

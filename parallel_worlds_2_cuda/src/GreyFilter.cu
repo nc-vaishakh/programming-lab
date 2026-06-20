@@ -35,9 +35,9 @@ __host__ void GreyFilter::operator()(const unsigned char *input,unsigned char *o
 	SAFE_CALL(cudaMemcpy(this->dInput,reinterpret_cast<const void*>(input),
 				w*h*this->depthIn,cudaMemcpyHostToDevice));
 	greyKernel<<<this->grid,this->threads>>>(dInput,dOutput,w,h);
+	SAFE_CALL(cudaGetLastError());
 	SAFE_CALL(cudaMemcpy(reinterpret_cast<void*>(output),this->dOutput,
 				w*h*this->depthOut,cudaMemcpyDeviceToHost));
-	SAFE_CALL(cudaDeviceSynchronize());
 }
 
 

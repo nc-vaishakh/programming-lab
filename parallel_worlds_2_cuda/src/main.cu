@@ -2,11 +2,13 @@
 #include <opencv2/imgproc/imgproc.hpp>
 
 #include "CUDAInterface.hpp"
+#include "EffectFilter.hpp"
 #include "GreyFilter.hpp"
 #include "SobelFilter.hpp"
 
 GreyFilter greyFilter(3,1);
 SobelFilter sobelFilter(1, 1);
+EffectFilter effectFilter(3, 1, 3);
 
 
 __host__ int main(int argc, const char** argv) {
@@ -33,22 +35,32 @@ __host__ int main(int argc, const char** argv) {
 	// resulting image after sobelColor is color
 	cv::Mat edgeFrame(h, w, CV_8UC1);
 
+	// color image after applying the Sobel-based effect
+	cv::Mat effectFrame(h, w, CV_8UC3);
+
 	cv::namedWindow("preview", 0);
 	cv::namedWindow("converted", 0);
+	cv::namedWindow("edge", 0);
+	cv::namedWindow("effect", 0);
 
 	while (((char)cv::waitKey(10)) <= -1) {
 		if (cameraOn && !capture.read(frame))
 			exit(3);
 
 		greyFilter(frame.data, convertedFrame.data, w, h);
-		sobelFilter(convertedFrame.data, convertedFrame.data, w, h,.5f);
+		sobelFilter(convertedFrame.data, edgeFrame.data, w, h, .5f);
+		effectFilter(frame.data, edgeFrame.data, effectFrame.data, w, h, 90.0f);
 		// show the result
 		cv::imshow("preview", frame);
 		cv::imshow("converted", convertedFrame);
+		cv::imshow("edge", edgeFrame);
+		cv::imshow("effect", effectFrame);
 	}
 
 	cv::destroyWindow("preview");
 	cv::destroyWindow("converted");
+	cv::destroyWindow("edge");
+	cv::destroyWindow("effect");
 
 	return 0;
 }
